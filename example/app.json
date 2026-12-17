@@ -33,7 +33,8 @@
           "resizeMode": "contain"
         }
       ],
-      "./plugins/with-frida-gadget"
+      "./plugins/with-frida-gadget",
+      "./plugins/with-rn-89-main-activity"
     ]
   }
 }
