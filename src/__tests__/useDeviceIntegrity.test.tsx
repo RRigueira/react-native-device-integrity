@@ -71,7 +71,7 @@ describe('useDeviceIntegrity', () => {
         })
     );
 
-    const { result } = renderHook(() => useDeviceIntegrity());
+    const { result } = await renderHook(() => useDeviceIntegrity());
 
     expect(result.current.status).toBe('unknown');
     expect(result.current.loading).toBe(true);
@@ -86,7 +86,7 @@ describe('useDeviceIntegrity', () => {
   it('resolves and exposes status / signals / result', async () => {
     mockCheckIntegrity.mockResolvedValue(compromisedResult);
 
-    const { result } = renderHook(() => useDeviceIntegrity());
+    const { result } = await renderHook(() => useDeviceIntegrity());
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -107,7 +107,7 @@ describe('useDeviceIntegrity', () => {
           })
       );
 
-    const { result } = renderHook(() => useDeviceIntegrity());
+    const { result } = await renderHook(() => useDeviceIntegrity());
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -143,7 +143,7 @@ describe('useDeviceIntegrity', () => {
   it('re-checks when AppState goes background/inactive → active', async () => {
     mockCheckIntegrity.mockResolvedValue(cleanResult);
 
-    renderHook(() => useDeviceIntegrity());
+    await renderHook(() => useDeviceIntegrity());
 
     await waitFor(() => {
       expect(mockCheckIntegrity).toHaveBeenCalledTimes(1);
@@ -179,7 +179,7 @@ describe('useDeviceIntegrity', () => {
           })
       );
 
-    const { result } = renderHook(() => useDeviceIntegrity());
+    const { result } = await renderHook(() => useDeviceIntegrity());
 
     await act(async () => {
       result.current.refresh().catch(() => undefined);
@@ -210,10 +210,10 @@ describe('useDeviceIntegrity', () => {
         })
     );
 
-    const { result, unmount } = renderHook(() => useDeviceIntegrity());
+    const { result, unmount } = await renderHook(() => useDeviceIntegrity());
 
     expect(result.current.loading).toBe(true);
-    unmount();
+    await unmount();
 
     await act(async () => {
       resolveCheck(cleanResult);
@@ -228,7 +228,7 @@ describe('useDeviceIntegrity', () => {
   it('does not re-check when inline options objects are referentially new but equal', async () => {
     mockCheckIntegrity.mockResolvedValue(cleanResult);
 
-    const { rerender } = renderHook(
+    const { rerender } = await renderHook(
       (props: { treatEmulatorAsCompromised: boolean }) =>
         useDeviceIntegrity({
           treatEmulatorAsCompromised: props.treatEmulatorAsCompromised,
@@ -243,12 +243,12 @@ describe('useDeviceIntegrity', () => {
       expect(mockCheckIntegrity).toHaveBeenCalledTimes(1);
     });
 
-    rerender({ treatEmulatorAsCompromised: false });
-    rerender({ treatEmulatorAsCompromised: false });
+    await rerender({ treatEmulatorAsCompromised: false });
+    await rerender({ treatEmulatorAsCompromised: false });
 
     expect(mockCheckIntegrity).toHaveBeenCalledTimes(1);
 
-    rerender({ treatEmulatorAsCompromised: true });
+    await rerender({ treatEmulatorAsCompromised: true });
 
     await waitFor(() => {
       expect(mockCheckIntegrity).toHaveBeenCalledTimes(2);
